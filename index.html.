@@ -1,16 +1,1122 @@
-function sendMoney() {
-  const receiver = document.getElementById("receiver").value;
-  const amount = Number(document.getElementById("amount").value);
-  const result = document.getElementById("sendResult");
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087f5b">
 
-  if (receiver.trim() === "" || amount <= 0) {
-    result.innerHTML = "⚠️ Veuillez remplir tous les champs.";
-    result.style.color = "red";
-    return;
-  }
+<title>BAGGIRA MOBILE</title>
 
-  result.innerHTML = "✅ Transfert simulé de " +
-    amount.toLocaleString() + " CDF vers " + receiver;
-
-  result.style.color = "#087f5b";
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
 }
+
+body{
+  font-family:Arial,sans-serif;
+  background:#f2f6f4;
+  color:#172b24;
+}
+
+header{
+  background:#087f5b;
+  color:white;
+  padding:22px 18px;
+  border-radius:0 0 22px 22px;
+}
+
+.logo{
+  font-size:25px;
+  font-weight:bold;
+}
+
+header p{
+  margin-top:7px;
+  font-size:13px;
+}
+
+.container{
+  padding:16px;
+  max-width:650px;
+  margin:auto;
+}
+
+.card{
+  background:white;
+  padding:18px;
+  border-radius:16px;
+  margin-bottom:15px;
+  box-shadow:0 3px 12px #0000000b;
+}
+
+.balance{
+  background:linear-gradient(135deg,#087f5b,#064b39);
+  color:white;
+  padding:24px;
+  border-radius:18px;
+}
+
+.balance h2{
+  font-size:14px;
+  font-weight:normal;
+}
+
+.balance h1{
+  font-size:30px;
+  margin:15px 0;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+
+button{
+  border:none;
+  cursor:pointer;
+  border-radius:12px;
+  padding:13px;
+  font-size:15px;
+}
+
+.action{
+  background:white;
+  color:#087f5b;
+  min-height:95px;
+  box-shadow:0 3px 12px #0000000b;
+  font-weight:bold;
+}
+
+.action span{
+  display:block;
+  font-size:27px;
+  margin-bottom:9px;
+}
+
+input,textarea,select{
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border:1px solid #ddd;
+  border-radius:10px;
+  font-size:15px;
+}
+
+.primary{
+  width:100%;
+  background:#087f5b;
+  color:white;
+  margin-top:10px;
+}
+
+.secondary{
+  background:#e7f5ee;
+  color:#087f5b;
+}
+
+h3{
+  margin-bottom:14px;
+}
+
+.section{
+  display:none;
+}
+
+.section.active{
+  display:block;
+}
+
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:12px 3px;
+  box-shadow:0 -3px 15px #00000012;
+  z-index:10;
+}
+
+nav button{
+  background:white;
+  color:#65756d;
+  font-size:11px;
+  padding:5px;
+}
+
+nav button.active{
+  color:#087f5b;
+  font-weight:bold;
+}
+
+nav span{
+  display:block;
+  font-size:21px;
+  margin-bottom:4px;
+}
+
+.content{
+  padding-bottom:90px;
+}
+
+.message{
+  background:#e6f5ed;
+  padding:12px;
+  border-radius:12px;
+  margin:9px 0;
+  max-width:90%;
+  overflow-wrap:anywhere;
+}
+
+.message.me{
+  background:#d8eaff;
+  margin-left:auto;
+}
+
+.small{
+  font-size:12px;
+  color:#718078;
+  margin-top:5px;
+}
+
+.item{
+  padding:13px 0;
+  border-bottom:1px solid #eee;
+}
+
+.green{
+  color:#087f5b;
+  font-weight:bold;
+}
+
+.red{
+  color:#d33;
+}
+
+.login{
+  max-width:400px;
+  margin:70px auto;
+  padding:25px;
+}
+
+footer{
+  text-align:center;
+  color:#829087;
+  font-size:12px;
+  padding:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- CONNEXION -->
+
+<div id="loginScreen" class="login card">
+
+<h1 style="text-align:center;color:#087f5b">
+BAGGIRA MOBILE
+</h1>
+
+<p style="text-align:center;margin:15px">
+Bienvenue sur votre plateforme
+de communication et de paiement.
+</p>
+
+<h3>Connexion sécurisée</h3>
+
+<input id="pinInput"
+type="password"
+inputmode="numeric"
+maxlength="4"
+placeholder="Entrez votre code PIN">
+
+<button class="primary" onclick="login()">
+Se connecter
+</button>
+
+<p class="small" style="text-align:center">
+Premier accès : PIN de démonstration 1234
+</p>
+
+</div>
+
+
+<!-- APPLICATION -->
+
+<div id="app" style="display:none">
+
+<header>
+<div class="logo">🌍 BAGGIRA MOBILE</div>
+<p>Communication • Paiement • Services internationaux</p>
+</header>
+
+<div class="container content">
+
+<!-- ACCUEIL -->
+
+<div id="home" class="section active">
+
+<div class="balance">
+<h2>Mon portefeuille</h2>
+<h1 id="balance">250 000 CDF</h1>
+<p>Solde de démonstration</p>
+</div>
+
+<br>
+
+<h3>Mes services</h3>
+
+<div class="grid">
+
+<button class="action" onclick="show('messages')">
+<span>💬</span>Messages
+</button>
+
+<button class="action" onclick="show('calls')">
+<span>📞</span>Appels
+</button>
+
+<button class="action" onclick="show('wallet')">
+<span>💰</span>Portefeuille
+</button>
+
+<button class="action" onclick="show('transfer')">
+<span>💸</span>Envoyer
+</button>
+
+<button class="action" onclick="show('receive')">
+<span>📥</span>Recevoir
+</button>
+
+<button class="action" onclick="show('files')">
+<span>📁</span>Fichiers
+</button>
+
+<button class="action" onclick="show('history')">
+<span>📜</span>Historique
+</button>
+
+<button class="action" onclick="show('settings')">
+<span>⚙️</span>Paramètres
+</button>
+
+</div>
+
+</div>
+
+
+<!-- MESSAGES -->
+
+<div id="messages" class="section">
+
+<h3>💬 Messagerie</h3>
+
+<div class="card">
+<p>Messagerie personnelle</p>
+<p class="small">
+Vos messages de démonstration sont enregistrés sur cet appareil.
+</p>
+
+<div id="chatMessages"></div>
+
+<textarea id="messageInput"
+placeholder="Écrivez votre message..."></textarea>
+
+<button class="primary" onclick="sendMessage()">
+Envoyer le message
+</button>
+
+</div>
+
+<div class="card">
+<h3>🎤 Message vocal</h3>
+
+<button class="secondary" onclick="recordAudio()">
+🎙️ Enregistrer un message vocal
+</button>
+
+<p id="audioStatus" class="small"></p>
+
+</div>
+
+</div>
+
+
+<!-- APPELS -->
+
+<div id="calls" class="section">
+
+<h3>📞 Communication audio et vidéo</h3>
+
+<div class="card">
+
+<h3>Appel vocal</h3>
+<p>Communiquez avec vos contacts.</p>
+
+<input id="callContact"
+placeholder="Nom ou numéro du contact">
+
+<button class="primary" onclick="makeCall('vocal')">
+📞 Appeler
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>Appel vidéo</h3>
+<p>Préparez vos communications vidéo.</p>
+
+<button class="primary" onclick="makeCall('vidéo')">
+📹 Démarrer un appel vidéo
+</button>
+
+</div>
+
+<p class="small">
+Les appels réels nécessiteront un service de communication connecté.
+</p>
+
+</div>
+
+
+<!-- PORTEFEUILLE -->
+
+<div id="wallet" class="section">
+
+<h3>💰 Mon portefeuille</h3>
+
+<div class="balance">
+<h2>Solde disponible (démo)</h2>
+<h1 id="walletBalance">250 000 CDF</h1>
+</div>
+
+<br>
+
+<div class="card">
+
+<button class="primary" onclick="show('transfer')">
+💸 Envoyer de l'argent
+</button>
+
+<button class="primary" onclick="show('receive')">
+📥 Recevoir de l'argent
+</button>
+
+<button class="primary" onclick="show('history')">
+📜 Voir les opérations
+</button>
+
+</div>
+
+<h3>Réseaux de paiement</h3>
+
+<div class="card">
+<div class="item">MTN Mobile Money</div>
+<div class="item">M-Pesa</div>
+<div class="item">Airtel Money</div>
+<div class="item">Orange Money</div>
+<div class="item">Afrimoney</div>
+<div class="item">Autres réseaux internationaux</div>
+</div>
+
+<p class="small">
+Les opérateurs sont affichés à titre indicatif.
+Les connexions financières réelles restent à intégrer.
+</p>
+
+</div>
+
+
+<!-- TRANSFERT -->
+
+<div id="transfer" class="section">
+
+<h3>💸 Envoyer de l'argent</h3>
+
+<div class="card">
+
+<label>Nom du destinataire</label>
+<input id="receiver"
+placeholder="Nom du destinataire">
+
+<label>Numéro de téléphone</label>
+<input id="phone"
+type="tel"
+placeholder="+243...">
+
+<label>Montant en CDF</label>
+<input id="amount"
+type="number"
+min="1"
+placeholder="Exemple : 5000">
+
+<label>Réseau</label>
+
+<select id="network">
+<option>MTN Mobile Money</option>
+<option>M-Pesa</option>
+<option>Airtel Money</option>
+<option>Orange Money</option>
+<option>Afrimoney</option>
+<option>Autre</option>
+</select>
+
+<button class="primary" onclick="sendMoney()">
+Confirmer le transfert simulé
+</button>
+
+<p id="sendResult"></p>
+
+</div>
+
+</div>
+
+
+<!-- RECEVOIR -->
+
+<div id="receive" class="section">
+
+<h3>📥 Recevoir de l'argent</h3>
+
+<div class="card">
+
+<p>
+Cette fonction présente les informations nécessaires
+pour recevoir un paiement.
+</p>
+
+<input id="receivePhone"
+placeholder="Votre numéro de téléphone">
+
+<button class="primary" onclick="receiveMoney()">
+Afficher les instructions
+</button>
+
+<p id="receiveResult"></p>
+
+</div>
+
+</div>
+
+
+<!-- FICHIERS -->
+
+<div id="files" class="section">
+
+<h3>📁 Partage de fichiers</h3>
+
+<div class="card">
+
+<p>Choisissez un fichier à partager :</p>
+
+<input type="file" id="fileInput"
+accept="image/*,video/*,audio/*,.pdf,.doc,.docx">
+
+<button class="primary" onclick="shareFile()">
+Sélectionner le fichier
+</button>
+
+<div id="fileResult"></div>
+
+</div>
+
+</div>
+
+
+<!-- HISTORIQUE -->
+
+<div id="history" class="section">
+
+<h3>📜 Historique des opérations</h3>
+
+<div class="card" id="transactions">
+Aucune opération enregistrée.
+</div>
+
+</div>
+
+
+<!-- PARAMETRES -->
+
+<div id="settings" class="section">
+
+<h3>⚙️ Paramètres</h3>
+
+<div class="card">
+
+<h3>🔐 Modifier le code PIN</h3>
+
+<input id="oldPin"
+type="password"
+inputmode="numeric"
+maxlength="4"
+placeholder="Ancien PIN">
+
+<input id="newPin"
+type="password"
+inputmode="numeric"
+maxlength="4"
+placeholder="Nouveau PIN">
+
+<button class="primary" onclick="changePin()">
+Modifier le PIN
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>👤 Mon profil</h3>
+
+<input id="profileName"
+placeholder="Votre nom">
+
+<button class="primary" onclick="saveProfile()">
+Enregistrer le profil
+</button>
+
+<p id="profileResult"></p>
+
+</div>
+
+<button class="primary" onclick="logout()">
+🚪 Déconnexion
+</button>
+
+</div>
+
+</div>
+
+
+<nav>
+
+<button class="active" onclick="show('home',this)">
+<span>🏠</span>Accueil
+</button>
+
+<button onclick="show('messages',this)">
+<span>💬</span>Messages
+</button>
+
+<button onclick="show('calls',this)">
+<span>📞</span>Appels
+</button>
+
+<button onclick="show('wallet',this)">
+<span>💰</span>Wallet
+</button>
+
+<button onclick="show('settings',this)">
+<span>⚙️</span>Réglages
+</button>
+
+</nav>
+
+<footer>
+BAGGIRA MOBILE © 2026
+<br>
+Communication et services financiers
+</footer>
+
+</div>
+
+
+<script>
+
+// DONNEES DE L'APPLICATION
+
+let pin = localStorage.getItem("bagPin") || "1234";
+
+let balance = Number(
+localStorage.getItem("bagBalance") || 250000
+);
+
+let messages = JSON.parse(
+localStorage.getItem("bagMessages") || "[]"
+);
+
+let transactions = JSON.parse(
+localStorage.getItem("bagTransactions") || "[]"
+);
+
+
+// CONNEXION
+
+function login(){
+
+let entered = document.getElementById("pinInput").value;
+
+if(entered === pin){
+
+document.getElementById("loginScreen").style.display="none";
+
+document.getElementById("app").style.display="block";
+
+updateBalance();
+displayMessages();
+displayTransactions();
+
+}else{
+
+alert("Code PIN incorrect.");
+
+}
+
+}
+
+
+// DECONNEXION
+
+function logout(){
+
+document.getElementById("app").style.display="none";
+
+document.getElementById("loginScreen").style.display="block";
+
+document.getElementById("pinInput").value="";
+
+}
+
+
+// NAVIGATION
+
+function show(id,btn){
+
+document.querySelectorAll(".section").forEach(
+s=>s.classList.remove("active")
+);
+
+document.getElementById(id).classList.add("active");
+
+document.querySelectorAll("nav button").forEach(
+b=>b.classList.remove("active")
+);
+
+if(btn) btn.classList.add("active");
+
+}
+
+
+// SOLDE
+
+function updateBalance(){
+
+let formatted=balance.toLocaleString("fr-FR")+" CDF";
+
+document.getElementById("balance").innerText=formatted;
+
+document.getElementById("walletBalance").innerText=formatted;
+
+localStorage.setItem("bagBalance",balance);
+
+}
+
+
+// MESSAGES
+
+function sendMessage(){
+
+let input=document.getElementById("messageInput");
+
+let value=input.value.trim();
+
+if(value===""){
+
+alert("Écrivez un message.");
+
+return;
+
+}
+
+messages.push({
+
+text:value,
+
+date:new Date().toLocaleString("fr-FR")
+
+});
+
+localStorage.setItem("bagMessages",JSON.stringify(messages));
+
+input.value="";
+
+displayMessages();
+
+}
+
+
+function displayMessages(){
+
+let box=document.getElementById("chatMessages");
+
+box.innerHTML="";
+
+messages.forEach(m=>{
+
+box.innerHTML+=`
+
+<div class="message me">
+
+${escapeHTML(m.text)}
+
+<div class="small">${m.date}</div>
+
+</div>
+
+`;
+
+});
+
+box.scrollTop=box.scrollHeight;
+
+}
+
+
+function escapeHTML(text){
+
+let div=document.createElement("div");
+
+div.textContent=text;
+
+return div.innerHTML;
+
+}
+
+
+// TRANSFERT SIMULE
+
+function sendMoney(){
+
+let receiver=document.getElementById("receiver").value.trim();
+
+let phone=document.getElementById("phone").value.trim();
+
+let amount=Number(document.getElementById("amount").value);
+
+let network=document.getElementById("network").value;
+
+let result=document.getElementById("sendResult");
+
+if(receiver==="" || phone==="" || amount<=0){
+
+result.innerHTML="⚠️ Veuillez remplir tous les champs.";
+
+result.style.color="red";
+
+return;
+
+}
+
+if(amount>balance){
+
+result.innerHTML="❌ Solde insuffisant.";
+
+result.style.color="red";
+
+return;
+
+}
+
+if(!confirm("Confirmer la simulation de "+amount.toLocaleString()+" CDF vers "+receiver+" ?")){
+
+return;
+
+}
+
+balance-=amount;
+
+updateBalance();
+
+transactions.unshift({
+
+type:"Envoi simulé",
+
+name:receiver,
+
+amount:amount,
+
+date:new Date().toLocaleString("fr-FR")
+
+});
+
+localStorage.setItem("bagTransactions",JSON.stringify(transactions));
+
+displayTransactions();
+
+result.innerHTML="✅ Transfert simulé avec succès !";
+
+result.style.color="#087f5b";
+
+document.getElementById("receiver").value="";
+
+document.getElementById("phone").value="";
+
+document.getElementById("amount").value="";
+
+}
+
+
+// RECEVOIR
+
+function receiveMoney(){
+
+let phone=document.getElementById("receivePhone").value.trim();
+
+let result=document.getElementById("receiveResult");
+
+if(phone===""){
+
+result.innerHTML="Veuillez saisir votre numéro.";
+
+return;
+
+}
+
+result.innerHTML=
+
+"Votre numéro : "+escapeHTML(phone)+
+
+"<br><br>Pour recevoir un paiement réel, vous devrez utiliser un réseau de paiement connecté à Baggira Mobile.";
+
+}
+
+
+// HISTORIQUE
+
+function displayTransactions(){
+
+let box=document.getElementById("transactions");
+
+box.innerHTML="";
+
+if(transactions.length===0){
+
+box.innerHTML="Aucune opération enregistrée.";
+
+return;
+
+}
+
+transactions.forEach(t=>{
+
+box.innerHTML+=`
+
+<div class="item">
+
+<strong>${escapeHTML(t.type)}</strong>
+
+<p>${escapeHTML(t.name)}</p>
+
+<p class="green">${Number(t.amount).toLocaleString("fr-FR")} CDF</p>
+
+<p class="small">${t.date}</p>
+
+</div>
+
+`;
+
+});
+
+}
+
+
+// PARTAGE DE FICHIERS
+
+function shareFile(){
+
+let file=document.getElementById("fileInput").files[0];
+
+let result=document.getElementById("fileResult");
+
+if(!file){
+
+alert("Sélectionnez un fichier.");
+
+return;
+
+}
+
+result.innerHTML=
+
+"📁 Fichier sélectionné : "+escapeHTML(file.name)+
+
+"<br>Taille : "+Math.round(file.size/1024)+" Ko"+
+
+"<br><br>Le partage entre utilisateurs nécessitera une connexion au serveur Baggira.";
+
+}
+
+
+// APPELS
+
+function makeCall(type){
+
+let contact=document.getElementById("callContact").value.trim();
+
+if(contact===""){
+
+alert("Entrez le nom ou le numéro du contact.");
+
+return;
+
+}
+
+alert(
+
+"Demande d'appel "+type+" préparée pour "+contact+
+
+". Le service d'appel réel sera activé après la connexion du serveur."
+
+);
+
+}
+
+
+// ENREGISTREMENT AUDIO
+
+async function recordAudio(){
+
+let status=document.getElementById("audioStatus");
+
+if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+
+status.innerText="Enregistrement non disponible dans ce navigateur.";
+
+return;
+
+}
+
+try{
+
+let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+
+let recorder=new MediaRecorder(stream);
+
+let chunks=[];
+
+recorder.ondataavailable=e=>chunks.push(e.data);
+
+recorder.onstop=()=>{
+
+let blob=new Blob(chunks,{type:"audio/webm"});
+
+let url=URL.createObjectURL(blob);
+
+let audio=document.createElement("audio");
+
+audio.controls=true;
+
+audio.src=url;
+
+status.innerHTML="Enregistrement terminé : ";
+
+status.appendChild(audio);
+
+stream.getTracks().forEach(t=>t.stop());
+
+};
+
+recorder.start();
+
+status.innerText="🎙️ Enregistrement en cours... Appuyez sur OK pour arrêter.";
+
+setTimeout(()=>{
+
+if(recorder.state==="recording"){
+
+recorder.stop();
+
+}
+
+},10000);
+
+}catch(error){
+
+status.innerText="Autorisez l'accès au microphone.";
+
+}
+
+}
+
+
+// MODIFIER PIN
+
+function changePin(){
+
+let oldPin=document.getElementById("oldPin").value;
+
+let newPin=document.getElementById("newPin").value;
+
+if(oldPin!==pin){
+
+alert("Ancien PIN incorrect.");
+
+return;
+
+}
+
+if(!/^[0-9]{4}$/.test(newPin)){
+
+alert("Le nouveau PIN doit contenir exactement 4 chiffres.");
+
+return;
+
+}
+
+pin=newPin;
+
+localStorage.setItem("bagPin",pin);
+
+alert("Code PIN modifié.");
+
+document.getElementById("oldPin").value="";
+
+document.getElementById("newPin").value="";
+
+}
+
+
+// PROFIL
+
+function saveProfile(){
+
+let name=document.getElementById("profileName").value.trim();
+
+if(name===""){
+
+alert("Entrez votre nom.");
+
+return;
+
+}
+
+localStorage.setItem("bagProfile",name);
+
+document.getElementById("profileResult").innerText="Profil enregistré.";
+
+}
+
+
+// CHARGEMENT DU PROFIL
+
+document.getElementById("profileName").value=
+
+localStorage.getItem("bagProfile") || "";
+
+
+// INITIALISATION
+
+updateBalance();
+
+</script>
+
+</body>
+</html>
